@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上海交通大学（闵行校区）虚拟电厂与双碳智慧运维沙盘 3.1.1（电脑宽屏一体版）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">跳至主要内容</a>
+
+  <!-- ==================== 顶部品牌导航列（交大红强调 ＋ 中性灰白体系） ==================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img src="assets/sjtu_emblem.png" alt="上海交通大学校徽" class="sjtu-crest" width="44" height="44" />
+        <div class="brand-titles">
+          <h1><span data-i18n="brandTitle">上海交通大学（闵行校区）虚拟电厂与双碳沙盘</span> <span class="ver-pill">3.1.1</span></h1>
+          <p class="brand-sub" data-i18n="brandSub">能源 · 建筑 · 交通 · 生态 四位一体教学演示与智慧运维平台</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- 交互引导核心：「一键概览」自动轮播演示 -->
+        <button type="button" class="tour-trigger-btn" id="startTourBtn" aria-pressed="false" data-i18n="tourBtn">
+          ✨ 一键概览
+        </button>
+
+        <!-- 三组预设方案切换 -->
+        <div class="preset-segmented" role="group" aria-label="运行方案预设切换">
+          <button type="button" class="seg-btn" data-preset="baseline" data-i18n="presetBaseline">现状基线</button>
+          <button type="button" class="seg-btn" data-preset="forced" data-i18n="presetForced">强制拉闸对照</button>
+          <button type="button" class="seg-btn active" data-preset="optimal" data-i18n="presetOptimal">VPP 协同方案</button>
+        </div>
+
+        <button type="button" class="ghost-btn" id="openMethodBtn" aria-haspopup="dialog" data-i18n="methodBtn">
+          📖 数据依据
+        </button>
+
+        <!-- 中 / EN 双语切换按钮 -->
+        <button type="button" class="lang-toggle-btn" id="langToggleBtn" aria-label="Switch Language">
+          中 / EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 电脑宽螢幕左右一体化双栏工作区（左：3大核心KPI＋变量调控台 ｜ 右：彩色1-12月条＋地图＋加长24H时间轴） ==================== -->
+  <div class="desktop-workspace">
+    <!-- 左侧常驻栏：上方 3 大核心 KPI ＋ 下方四大主体变量调控台 -->
+    <aside class="left-column-sticky" id="leftColumnSticky">
+      <!-- 一级核心 KPI（移至左侧上方，与下方滑杆紧密连动） -->
+      <section class="left-kpi-strip" aria-label="首屏核心运行指标">
+        <article class="hero-kpi-card" style="--kpi-accent:#38bdf8">
+          <div class="hk-top">
+            <span class="hk-icon icon-red" aria-hidden="true">⚡</span>
+            <span class="hk-title" id="hkPowerTitle">网供功率 (19:00)</span>
+          </div>
+          <div class="hk-main">
+            <strong class="hk-num" id="hkPowerVal">21.38</strong>
+            <span class="hk-unit">MW</span>
+          </div>
+          <p class="hk-meta" id="hkPowerMeta">基线 26.86 MW</p>
+        </article>
+
+        <article class="hero-kpi-card" style="--kpi-accent:#22d3ee">
+          <div class="hk-top">
+            <span class="hk-icon icon-orange" aria-hidden="true">📉</span>
+            <span class="hk-title" data-i18n="kpiPeakTitle">尖峰削峰</span>
+          </div>
+          <div class="hk-main">
+            <strong class="hk-num text-green" id="hkShaveVal">-4.60</strong>
+            <span class="hk-unit">MW</span>
+          </div>
+          <p class="hk-meta" id="hkShaveMeta">压降 17.1%</p>
+        </article>
+
+        <article class="hero-kpi-card" style="--kpi-accent:#10b981">
+          <div class="hk-top">
+            <span class="hk-icon icon-green" aria-hidden="true">🌱</span>
+            <span class="hk-title" data-i18n="kpiCarbonTitle">日新增减碳</span>
+          </div>
+          <div class="hk-main">
+            <strong class="hk-num text-green" id="hkCarbonVal">38.1</strong>
+            <span class="hk-unit">t/日</span>
+          </div>
+          <p class="hk-meta" id="hkCarbonMeta">年 1.09 万吨</p>
+        </article>
+      </section>
+
+      <!-- 四大主体与宿舍碳普惠变量调控台 -->
+      <div class="controls-section left-variables-sidebar" id="controlsSection" aria-label="四大主体与宿舍制度参数调控">
+        <div class="sidebar-head">
+          <div class="sidebar-head-row">
+            <h2 class="sec-h2" data-i18n="sidebarTitle">🎛️ 四大主体政策与宿舍碳普惠调控台</h2>
+            <button type="button" class="reset-mini-btn" id="resetVarsBtn" title="一键恢复所有变量至 VPP 协同默认最优值" data-i18n="resetBtn">↺ 恢复默认</button>
+          </div>
+          <p class="sec-desc" data-i18n="sidebarDesc">点选主体分页调整变量滑杆，上方 KPI 与右侧地图实时联动。</p>
+        </div>
+
+        <!-- 五大分页按钮（建筑 / 能源 / 交通 / 生态 / 宿舍碳普惠） -->
+        <div class="pillar-tabs" id="pillarTabs" role="tablist" aria-label="政策体系分类">
+          <button type="button" class="ptab-btn active" role="tab" aria-selected="true" data-ptab="building" data-i18n="tabBuilding">🏛️ 低碳建筑 (3)</button>
+          <button type="button" class="ptab-btn" role="tab" aria-selected="false" data-ptab="energy" data-i18n="tabEnergy">☀️ 低碳能源 (3)</button>
+          <button type="button" class="ptab-btn" role="tab" aria-selected="false" data-ptab="transport" data-i18n="tabTransport">🚲 低碳交通 (3)</button>
+          <button type="button" class="ptab-btn" role="tab" aria-selected="false" data-ptab="ecology" data-i18n="tabEcology">🌿 低碳生态 (3)</button>
+          <button type="button" class="ptab-btn span-full" role="tab" aria-selected="false" data-ptab="dorm" data-i18n="tabDorm">🛏️ 宿舍碳普惠制度（VPP 分红 vs 强制拉闸）</button>
+        </div>
+
+        <div class="pillar-tab-panel" id="pillarTabPanel" role="tabpanel"></div>
+      </div>
+    </aside>
+
+    <!-- 右侧主体舞台：上方四季彩色 1–12 月份切换栏 ＋ 地图 ＋ 加长 24H 时间轴 ＋ 下方二级指标与双图表 -->
+    <main id="mainContent" class="right-main-stage">
+      <!-- 彩色四季 1～12 月份选择看板（替换原 3 方块位置） -->
+      <section class="month-hero-card" aria-label="1至12月季节与校历切换">
+        <div class="month-hero-top">
+          <div class="map-context-title">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong id="monthBadgeTitle">12月 · 迎峰度冬满载期末季</strong>
+            <span class="muted-inline" id="monthClimateSub">2°C ~ 9°C｜冬季晚尖峰电价</span>
+          </div>
+          <div class="season-legend-pills" aria-hidden="true">
+            <span class="sl-pill sl-winter" data-i18n="seasonWinter">❄️ 冬季供暖</span>
+            <span class="sl-pill sl-spring" data-i18n="seasonSpring">🌱 春季平段</span>
+            <span class="sl-pill sl-summer" data-i18n="seasonSummer">☀️ 夏季制冷</span>
+            <span class="sl-pill sl-autumn" data-i18n="seasonAutumn">🍂 秋季落叶</span>
+          </div>
+        </div>
+        <label for="monthSelectMobile" class="sr-only">选择模拟月份</label>
+        <select id="monthSelectMobile" class="month-select-mobile" aria-label="选择模拟月份"></select>
+        <div class="month-strip month-hero-grid" id="monthStrip" role="group" aria-label="1至12月切换"></div>
+      </section>
+
+      <!-- ==================== 【一级首屏主视觉】克制耐看的闵行校区平面沙盘 ＋ 加长 24H 时间轴 ==================== -->
+      <section class="map-card" aria-label="闵行校区互动平面地图">
+
+      <!-- 一键概览自动轮播导览横幅（启动导览时显示） -->
+      <div class="tour-banner" id="tourBanner" hidden aria-live="polite">
+        <div class="tour-banner-main">
+          <span class="tour-step-pill" id="tourStepPill">导览 1 / 6</span>
+          <div class="tour-texts">
+            <strong id="tourStepTitle">全校晚高峰现状痛点</strong>
+            <span id="tourStepDesc">观察 19:00 教学楼空转与宿舍集中用电造成的尖峰负荷。</span>
+          </div>
+        </div>
+        <div class="tour-controls">
+          <button type="button" class="tour-ctrl-btn" id="tourPrevBtn" data-i18n="tourPrev">上一步</button>
+          <button type="button" class="tour-ctrl-btn" id="tourPauseBtn" data-i18n="tourPause">暂停</button>
+          <button type="button" class="tour-ctrl-btn" id="tourNextBtn" data-i18n="tourNext">下一步</button>
+          <button type="button" class="tour-ctrl-btn close" id="tourStopBtn" data-i18n="tourStop">结束导览 ✕</button>
+        </div>
+        <div class="tour-progress-track"><div class="tour-progress-fill" id="tourProgressFill"></div></div>
+      </div>
+
+      <!-- 地图画布视口 -->
+      <div class="map-stage-box" id="mapStageBox">
+        <canvas
+          id="campusGameCanvas"
+          role="img"
+          aria-label="上海交通大学闵行校区九大功能建筑群能耗与虚拟电厂互动地图，可点击各建筑加号标记查看单体详情，或使用下方按钮列表选择。"
+        ></canvas>
+
+        <!-- 首次加载交互引导提示 -->
+        <div class="onboarding-tip" id="onboardingTip" role="status">
+          <span id="onboardingTipText">👆 <strong>交互提示：</strong>点击地图上带 <b>「＋」</b> 号的建筑标签可打开单体详情抽屉；或点上方 <b>「✨ 一键概览」</b> 自动轮播。</span>
+          <button type="button" class="tip-dismiss-btn" id="dismissTipBtn" aria-label="关闭提示" data-i18n="dismissTip">知道了</button>
+        </div>
+
+        <!-- 简洁克制的数据语义图例（已移除能量粒子） -->
+        <div class="map-clean-legend" aria-hidden="true">
+          <span><i class="lg-dot lg-green"></i><em style="font-style:normal" data-i18n="legendGreen">正在削峰／绿电消纳</em></span>
+          <span><i class="lg-dot lg-orange"></i><em style="font-style:normal" data-i18n="legendOrange">错峰蓄热／低谷填谷</em></span>
+          <span><i class="lg-dot lg-red"></i><em style="font-style:normal" data-i18n="legendRed">当前选中建筑</em></span>
+          <span><i class="lg-dot lg-lock"></i><em style="font-style:normal" data-i18n="legendLock">🔒 医疗科研保供红线</em></span>
+        </div>
+      </div>
+
+      <!-- 键盘无障碍＆手机端友好的 9 大建筑快捷选择条 -->
+      <div class="zone-quick-bar" id="zoneQuickBar" role="toolbar" aria-label="校园九大建筑分区列表（点击查看详情）"></div>
+
+      <!-- 24H 时间轴控制列（加长滑轨填满横向空间） -->
+      <div class="timeline-bar">
+        <div class="tl-left">
+          <button type="button" class="play-btn" id="play24hBtn" data-i18n="play24h">▶ 播放 24H</button>
+          <div class="clock-readout">
+            <strong id="clockText">19:00</strong>
+            <span class="tariff-tag" id="tariffTag">尖峰电价 ¥1.48/度</span>
+          </div>
+        </div>
+
+        <div class="tl-slider-area">
+          <div class="tou-color-strip" id="touColorStrip" aria-hidden="true"></div>
+          <label for="hourRangeInput" class="sr-only">调整一天中的小时（0至23时）</label>
+          <input type="range" id="hourRangeInput" class="hour-range" min="0" max="23" step="1" value="19" />
+          <div class="tl-hour-labels" id="tlHourLabels">
+            <button type="button" data-hr="0" data-i18n="hr0">00:00 低谷</button>
+            <button type="button" data-hr="6" data-i18n="hr6">06:00 清晨</button>
+            <button type="button" data-hr="12" data-i18n="hr12">12:00 午间绿电</button>
+            <button type="button" data-hr="18" data-i18n="hr18">18:00 晚高峰</button>
+            <button type="button" data-hr="20" data-i18n="hr20">20:00 尖峰</button>
+            <button type="button" data-hr="23" data-i18n="hr23">23:00 夜间</button>
+          </div>
+        </div>
+
+        <span class="scene-brief" id="sceneBrief">晚间用电高峰 · 教学楼并楼与泳池水箱停机保温削峰</span>
+      </div>
+    </section>
+
+    <!-- 无障碍与无 JS 回退：可折叠「纯文本摘要区」（已同步更新删除墙体预冷后的准确实算数字） -->
+    <details class="plain-summary-details">
+      <summary data-i18n="plainSummaryTitle">📄 展开核心数据纯文本摘要（支持屏幕阅读器与快速复制）</summary>
+      <div class="plain-summary-body" id="plainTextSummary" aria-live="polite">
+        上海交通大学闵行校区（既有建筑 130.9 万㎡，含 108 栋学生宿舍 30.9 万㎡ 及 5,751 辆实名电动自行车）：在 VPP 四位一体协同方案下，12 月迎峰度冬典型日全天峰值由 26.96 MW（19:00）降至 22.66 MW（16:00）（削峰 4.30 MW，-16.0%），全年外购电量由基线 1.53 亿度降至 1.35 亿度，校内屋顶光伏、600 kWp 光伏车棚与厨余沼气年发绿电 944 万度，全年纯新增政策减碳 10,736 吨 CO₂（约 1.07 万吨），按上海真实 EPC 投资 5,349 万元并全额扣除年运维费 O&M（133 万元）与 365 天学生碳币支出（57 万元）后，年净收益 1,579 万元，静态投资回收期约 3.4 年。
+      </div>
+    </details>
+
+    <!-- ==================== 【二级信息架构】次级运维指标（可折叠，预设收纳整齐不抢首屏） ==================== -->
+    <details class="tier2-fold-panel" id="secondaryMetricsFold" open>
+      <summary class="tier2-summary-bar">
+        <span data-i18n="tier2Summary">📊 二级运维指标：年度经济性 ROI、全年电量、师生体验与个人碳普惠</span>
+        <span class="fold-hint" data-i18n="foldHint">点击收起 / 展开</span>
+      </summary>
+
+      <div class="secondary-kpi-grid">
+        <article class="sec-kpi-card">
+          <div class="sk-head" data-i18n="secElecHead">📅 全年外购总电量</div>
+          <div class="sk-val"><strong id="secAnnualElec">1.35</strong> <small data-i18n="secElecUnit">亿度/年</small></div>
+          <div class="sk-sub" id="secAnnualElecSub">较基线 1.53 亿度年省 1,801 万度（校内绿电 887 万度）</div>
+        </article>
+
+        <article class="sec-kpi-card">
+          <div class="sk-head" data-i18n="secRoiHead">💰 年度收益与静态回本周期</div>
+          <div class="sk-val"><strong id="secRoiBenefit">1,579</strong> <small data-i18n="secRoiUnit">万元/年</small></div>
+          <div class="sk-sub" id="secRoiSub">投资 5,349 万 · 已扣 O&M 133 万与碳币 57 万 · 回本约 3.4 年</div>
+        </article>
+
+        <article class="sec-kpi-card">
+          <div class="sk-head" data-i18n="secComfortHead">😊 师生体验与科研安全分</div>
+          <div class="sk-val"><strong id="secComfort">98</strong> <small data-i18n="secComfortUnit">/ 100 分</small></div>
+          <div class="sk-sub" id="secComfortSub">校医院与精密实验室 24H 不断电 · 柔性激励替代拉闸</div>
+        </article>
+
+        <article class="sec-kpi-card">
+          <div class="sk-head" data-i18n="secVoucherHead">🍗 交我办·宿舍碳币当日奖池</div>
+          <div class="sk-val"><strong class="text-green" id="secVoucherCount">936</strong> <small data-i18n="secVoucherUnit">张鸡腿券等效</small></div>
+          <div class="sk-sub" id="secVoucherSub">当日奖池 ¥7,492（或兑换 624 张子衿街奶茶券）</div>
+        </article>
+      </div>
+    </details>
+
+    <!-- ==================== 【二级趋势分析】24H 与 1–12 月双看板（支持“图表 / 数据表格”无障碍切换） ==================== -->
+    <section class="charts-section" id="analyticsSection" aria-label="负荷曲线与全年能耗趋势分析">
+      <div class="section-head-row">
+        <div>
+          <h2 class="sec-h2" id="chartsMainHeading">📈 全校电力负荷与全年 1～12 月能耗趋势</h2>
+          <p class="sec-desc" data-i18n="chartsDesc">绿色代表绿电与削峰减排贡献，橙色代表电网尖峰时段；两张图均支持切换为无障碍“数据表格”。</p>
+        </div>
+        <button type="button" class="reset-scope-btn" id="chartsBackAllBtn" data-i18n="backAllBtn" hidden>← 切回全校总览</button>
+      </div>
+
+      <div class="dual-charts-grid">
+        <!-- 左卡：24H 逐时负荷曲线 + 数据表格切换 -->
+        <article class="chart-box-card">
+          <div class="cbc-header">
+            <div>
+              <h3 id="dailyChartTitle">12月典型日 24H 电力负荷曲线</h3>
+              <span class="cbc-sub" id="dailyChartSub" data-i18n="dailySub">点击曲线圆点可切换时刻 · 橙底为尖峰电价区</span>
+            </div>
+            <div class="view-switch" role="group" aria-label="24小时视图切换">
+              <button type="button" class="vs-btn active" data-target="daily" data-view="chart" data-i18n="viewChart">📊 图表</button>
+              <button type="button" class="vs-btn" data-target="daily" data-view="table" data-i18n="viewTable">📋 数据表格</button>
+            </div>
+          </div>
+
+          <div id="dailyChartView" class="canvas-holder">
+            <canvas
+              id="dailyPowerCanvas"
+              role="img"
+              aria-label="24小时电力负荷对比曲线图，可切换至数据表格查看逐时数值。"
+            ></canvas>
+          </div>
+          <div id="dailyTableView" class="data-table-holder" hidden></div>
+        </article>
+
+        <!-- 右卡：全年 1–12 月能耗趋势 + 数据表格切换 -->
+        <article class="chart-box-card">
+          <div class="cbc-header">
+            <div>
+              <h3 id="annualChartTitle">全年 1～12 月用电量趋势（万度/月）</h3>
+              <span class="cbc-sub" id="annualChartSub" data-i18n="annualSub">点击月份柱可切换季节（2月寒假与8月暑假自然回落）</span>
+            </div>
+            <div class="view-switch" role="group" aria-label="全年12个月视图切换">
+              <button type="button" class="vs-btn active" data-target="annual" data-view="chart" data-i18n="viewChart">📊 图表</button>
+              <button type="button" class="vs-btn" data-target="annual" data-view="table" data-i18n="viewTable">📋 数据表格</button>
+            </div>
+          </div>
+
+          <div id="annualChartView" class="canvas-holder">
+            <canvas
+              id="annualBarCanvas"
+              role="img"
+              aria-label="全年1至12月用电量对比柱状图，可切换至数据表格查看逐月数值。"
+            ></canvas>
+          </div>
+          <div id="annualTableView" class="data-table-holder" hidden></div>
+        </article>
+      </div>
+
+      <!-- 四大主体全年减碳贡献条 -->
+      <div class="carbon-breakdown-bar">
+        <div class="cbb-top">
+          <strong data-i18n="carbonBarTitle">🌍 四大主体全年新增减碳贡献分解</strong>
+          <span id="cbbReconcileText" class="muted-inline"></span>
+        </div>
+        <div class="cbb-track" role="img" aria-label="四大主体减碳占比条">
+          <div id="barEnergy" style="background:#f59e0b;width:25%"></div>
+          <div id="barBuilding" style="background:#3b82f6;width:25%"></div>
+          <div id="barTransport" style="background:#06b6d4;width:25%"></div>
+          <div id="barEcology" style="background:#10b981;width:25%"></div>
+        </div>
+        <div class="cbb-legend" id="cbbLegend"></div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <!-- ==================== 【三级信息架构】点击建筑滑出的「单体建筑详情抽屉（Drawer）」 ==================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="building-drawer" id="buildingDrawer" role="dialog" aria-modal="false" aria-labelledby="drawerZoneName" hidden>
+    <div class="bd-header">
+      <div>
+        <span class="bd-kicker" id="drawerPillarKicker">低碳建筑体系</span>
+        <h3 class="bd-title" id="drawerZoneName">📚 东部教学楼群</h3>
+        <p class="bd-area" id="drawerZoneArea">建筑 11.2 万㎡</p>
+      </div>
+      <button type="button" class="icon-close-btn" id="closeDrawerBtn" aria-label="关闭建筑详情抽屉">✕</button>
+    </div>
+
+    <div class="bd-body">
+      <p class="bd-landmarks" id="drawerLandmarks"></p>
+
+      <div class="bd-kpi-grid">
+        <div class="bd-kpi">
+          <span class="bdk-lbl" id="bdkHourLbl">19:00 实时功率</span>
+          <strong class="bdk-val" id="bdkInstantKw">-- kW</strong>
+          <span class="bdk-sub" id="bdkInstantDelta">--</span>
+        </div>
+        <div class="bd-kpi">
+          <span class="bdk-lbl" data-i18n="drawerDayKwh">当月典型日用电</span>
+          <strong class="bdk-val" id="bdkDayKwh">-- 万度</strong>
+          <span class="bdk-sub" id="bdkDayDelta">--</span>
+        </div>
+        <div class="bd-kpi">
+          <span class="bdk-lbl" data-i18n="drawerYearKwh">全年累计用电</span>
+          <strong class="bdk-val" id="bdkYearKwh">-- 万度</strong>
+          <span class="bdk-sub" id="bdkYearShare">--</span>
+        </div>
+        <div class="bd-kpi">
+          <span class="bdk-lbl" data-i18n="drawerYearCarbon">全年减碳贡献</span>
+          <strong class="bdk-val text-green" id="bdkYearCarbon">-- 吨</strong>
+          <span class="bdk-sub" id="bdkYearBill">--</span>
+        </div>
+      </div>
+
+      <!-- 抽屉内迷你视图：同样支持 24H / 1–12月 / 表格 三切！ -->
+      <div class="bd-chart-box">
+        <div class="bd-chart-head">
+          <div class="view-switch" role="group" aria-label="单体建筑图表切换">
+            <button type="button" class="vs-btn active" data-bmode="24h" data-i18n="drawerMode24h">24H 曲线</button>
+            <button type="button" class="vs-btn" data-bmode="year" data-i18n="drawerModeYear">1–12月</button>
+            <button type="button" class="vs-btn" data-bmode="table" data-i18n="drawerModeTable">数据表</button>
+          </div>
+          <span class="muted-inline" id="bdMiniPeak">--</span>
+        </div>
+        <canvas id="drawerMiniCanvas" role="img" aria-label="选中建筑单体能耗趋势图"></canvas>
+        <div id="drawerMiniTable" class="mini-table-wrap" hidden></div>
+      </div>
+
+      <div class="bd-section">
+        <h4 data-i18n="drawerFeatureH4">建筑用能特征与调度逻辑</h4>
+        <p id="drawerNote" class="bd-note"></p>
+      </div>
+
+      <div class="bd-section">
+        <h4 data-i18n="drawerTagsH4">当前生效策略</h4>
+        <div id="drawerTags" class="bd-tags"></div>
+      </div>
+
+      <div class="bd-footer-actions">
+        <a href="#analyticsSection" class="bd-link-btn" id="drawerJumpChartBtn" data-i18n="drawerJumpChart">📊 在主图表中放大查看</a>
+        <a href="#controlsSection" class="bd-link-btn primary" id="drawerJumpCtrlBtn" data-i18n="drawerJumpCtrl">🎛️ 在左侧定位相关变量</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 地图轻量悬停提示 -->
+  <div class="map-hover-tip" id="mapHoverTip" role="tooltip" hidden></div>
+
+  <!-- ==================== 【三级信息架构】能耗基准与真实校准方法学弹窗 ==================== -->
+  <div class="modal-overlay" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="methodModalTitle" data-i18n="methodTitle">📖 上海交大公开能耗基准与物理校准依据（3.1.1 电脑一体版）</h3>
+        <button type="button" class="icon-close-btn" id="closeMethodBtn" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="methodModalBody">
+        <section class="m-block">
+          <h4>1. 上海交通大学官方公开规模与能耗锚点</h4>
+          <ul>
+            <li><strong>官方年报基准</strong>：据上海交大信息公开网《2023–2024 年度节能管理工作情况报告》，全校（含闵行、徐汇等）总建筑面积约 <strong>247.5 万㎡</strong>，年综合能耗 <strong>82,875 吨标准煤</strong>（单位面积能耗 <strong>33.48 kgce/㎡</strong>），年用水 <strong>571.16 万吨</strong>。</li>
+            <li><strong>闵行主校区真实校准</strong>：占地约 <strong>5,000 余亩（309.25 公顷）</strong>，既有建筑面积校准为 <strong>130.9 万㎡</strong>（其中 100–108 栋学生宿舍共 <strong>30.9 万㎡</strong>、住宿近 <strong>3 万人</strong>；东中院 1.57 万㎡、主图 3.5 万㎡、二餐 7,800㎡、致远游泳馆 1.04 万㎡）。全年基线用电约 <strong>1.53 亿度/年</strong>，迎峰峰值约 <strong>27～28 MW</strong>。</li>
+            <li><strong>既有落地硬件支撑</strong>：陈瑞球楼、东上院、东中院已建并网光伏；学生公寓已普及“太阳能＋空气源热泵”热水与<strong>高精度分户智能电表</strong>；中意绿色能源楼（LEED 金牌）与闵行能源保障楼提供热泵微网示范。</li>
+          </ul>
+        </section>
+
+        <section class="m-block">
+          <h4>2. 严格工程物理量级与财务闭环校准</h4>
+          <ul>
+            <li><strong>屋顶光伏、光伏车棚与厨余沼气</strong>：屋顶光伏（9.6 MWp 潜力）与光伏遮阳车棚（600 kWp 独立发电）均按上海年均 <strong>~1,120 等效满发小时</strong>校准；九大食堂按 3 万师生日均 <strong>12.5 吨</strong>餐厨垃圾厌氧热电联产校准（出力 <strong>~135 kW</strong>）。</li>
+            <li><strong>严格热力学与能量守恒</strong>：5,751 辆电瓶车移峰电量 100% 守恒；食堂冷库预冷计入 <strong>6% 传热冷损</strong>；夏季蓄热与换电错峰避开 12–13 时午尖峰。</li>
+            <li><strong>财务全口径 365 天闭环</strong>：改造投资按上海真实 EPC 单价核算（~5,349 万元），年度净收益严格扣除<strong>分资产类别运维费 O&M（~133 万元/年）</strong>及<strong>全年 365 天学生碳币实发支出（22 天 VPP 响应日 ¥2.0/度 ＋ 343 天日常高峰 ¥0.4/度，共 ~57 万元/年，不含 21:00 平段）</strong>，静态回收期约 <strong>3.4 年</strong>。</li>
+          </ul>
+        </section>
+
+        <section class="m-block">
+          <h4>3. 上海市分时电价与最新 VPP 奖励政策（2025–2027）</h4>
+          <ul>
+            <li><strong>分时电价（沪发改价管〔2022〕50号）</strong>：12–1 月执行冬季晚尖峰（19–21 时 ¥1.48/度），7–8 月执行夏季午尖峰（12–14 时 ¥1.48/度），22:00–06:00 低谷 ¥0.28～0.33/度。</li>
+            <li><strong>VPP 奖励与退坡封顶（沪发改规范〔2025〕5号）</strong>：聚合平台调节能力奖励按 2026 年 <strong>5% 退坡（47.5 元/kW·年）</strong>及<strong>单平台上限 150 万元/年</strong>核算；全年市级迎峰精准响应保守取 <strong>22 天/年</strong>。</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="simulator.js"></script>
+  <script src="i18n.js"></script>
+  <script src="game-map.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
